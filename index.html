@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATÁLOGO | PASIÓN & PLACER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --rosa-hot: #ff1493; --rosa-suave: #ff69b4; --blanco: #ffffff; --verde-wa: #25D366; }
+        body { font-family: 'Poppins', sans-serif; margin: 0; background-color: var(--blanco); color: #333; }
+        header { background: #fff; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        header h1 { margin: 0; color: var(--rosa-hot); font-size: 28px; letter-spacing: 4px; font-weight: 800; text-transform: uppercase; }
+        .shipping-info { background: #fdf2f8; border-bottom: 1px solid #ffe4f1; padding: 10px; text-align: center; font-size: 13px; color: #d61f69; }
+        .top-bar { max-width: 1200px; margin: auto; padding: 15px 15px 5px; }
+        .search-box { width: 100%; padding: 15px 20px; border-radius: 30px; border: 2px solid var(--rosa-suave); outline: none; font-size: 16px; box-sizing: border-box; transition: 0.3s; }
+        .categories { display: flex; gap: 10px; padding: 10px 15px; max-width: 1200px; margin: auto; overflow-x: auto; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { background: #f2f2f2; border: none; padding: 8px 20px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 14px; transition: 0.3s; }
+        .cat-btn.active { background: var(--rosa-hot); color: white; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; padding: 15px; max-width: 1200px; margin: auto; }
+        .card { background: white; border-radius: 20px; overflow: hidden; border: 1px solid #f2f2f2; cursor: pointer; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: 0.3s; }
+        .card img { width: 100%; height: 200px; object-fit: contain; padding: 10px; box-sizing: border-box; }
+        .price { color: var(--rosa-hot); font-weight: 800; font-size: 22px; margin: 5px 0; }
+        .card-body h3 { font-size: 12px; margin: 5px 10px; color: #555; height: 32px; overflow: hidden; text-transform: uppercase; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: white; width: 92%; max-width: 450px; border-radius: 25px; position: relative; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+        .viewer { position: relative; width: 100%; height: 350px; background: #fff; overflow: hidden; border-bottom: 1px solid #eee; }
+        .slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; height: 100%; scroll-behavior: smooth; }
+        .slider::-webkit-scrollbar { display: none; }
+        .slider img { width: 100%; min-width: 100%; height: 100%; object-fit: contain; scroll-snap-align: start; flex-shrink: 0; }
+        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: var(--rosa-hot); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; }
+        .arrow-left { left: 10px; } .arrow-right { right: 10px; }
+        .close-btn { position: absolute; top: 15px; right: 15px; background: #333; color: white; width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; z-index: 2100; }
+        .modal-info { padding: 20px; overflow-y: auto; text-align: left; }
+        .buy-btn { background: var(--verde-wa); color: white; border: none; width: 100%; padding: 15px; border-radius: 15px; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<header><h1>CATÁLOGO</h1></header>
+<div class="shipping-info">🛵 <strong>Guayaquil:</strong> Envío GRATIS | 📦 <strong>Provincias:</strong> Envío Seguro $3.00</div>
+
+<div class="top-bar">
+    <input type="text" id="search" class="search-box" placeholder="¿Qué placer buscas hoy, traviesa?">
+</div>
+
+<div class="categories" id="cat-list">
+    <button class="cat-btn active" onclick="filterCat('Todos', this)">Todos</button>
+    <button class="cat-btn" onclick="filterCat('Vibradores', this)">Vibradores</button>
+    <button class="cat-btn" onclick="filterCat('Salud Masculina', this)">Salud Masculina</button>
+    <button class="cat-btn" onclick="filterCat('Anal', this)">Anal</button>
+    <button class="cat-btn" onclick="filterCat('Otros', this)">Otros</button>
+</div>
+
+<div id="grid" class="grid"></div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">✕</button>
+        <div class="viewer">
+            <button id="prevBtn" class="nav-arrow arrow-left" onclick="moveSlider(-1)">❮</button>
+            <div id="slider" class="slider"></div>
+            <button id="nextBtn" class="nav-arrow arrow-right" onclick="moveSlider(1)">❯</button>
+        </div>
+        <div class="modal-info">
+            <h2 id="mTitle" style="font-size: 18px; margin-bottom: 5px;"></h2>
+            <div id="mPrice" class="price"></div>
+            <p id="mDesc" style="color: #666; font-size: 14px; line-height: 1.6; margin-top: 10px;"></p>
+            <button id="btnWa" class="buy-btn">PEDIR POR WHATSAPP</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const WHATSAPP_NUMBER = "593969999363";
+    let currentCat = "Todos";
+
+    const allProducts = [
+        {
+            n: "VIBRADOR DE SUCCIÓN THERMO-PRO",
+            p: "$26.99",
+            c: "Vibradores",
+            d: "Prepárate para un orgasmo de otro planeta. El Thermo-Pro no solo succiona tu clítoris con ondas de aire, ¡sino que se calienta! 🔥 Siente ese calorcito rico que imita la temperatura real mientras sus pulsaciones te llevan al límite. Es resistente al agua para tus travesuras en la ducha y recargable.",
+            imgs: [
+                "https://i.ibb.co/b57R7fk6/Captura-de-pantalla-2026-02-05-150610.png",
+                "https://i.ibb.co/4QgZCM1/Captura-de-pantalla-2026-02-05-150416.png",
+                "https://i.ibb.co/gFDC2yhD/Captura-de-pantalla-2026-02-05-150723.png"
+            ]
+        },
+        {
+            n: "HUEVO VIBRADOR ELEGANCE - CONTROL REMOTO",
+            p: "$26.99",
+            c: "Vibradores",
+            d: "Póntelo y dale el control a él en el cine, en una cena o donde quieran... 😈 Este huevo texturizado es pura elegancia y potencia. Con su control inalámbrico de largo alcance, las vibraciones llegarán justo donde más te gusta.",
+            imgs: [
+                "https://i.ibb.co/sv7mH1qN/Captura-de-pantalla-2026-02-05-151825.png",
+                "https://i.ibb.co/mC4yHsZG/Captura-de-pantalla-2026-02-05-152117.png",
+                "https://i.ibb.co/Y7zC5SF6/Captura-de-pantalla-2026-02-05-152136.png"
+            ]
+        },
+        {
+            n: "JJLBRO MEN’S SPRAY XXL - RETARDANTE",
+            p: "$20.00",
+            c: "Salud Masculina",
+            d: "¡Domina la noche y que ella pida clemencia! 🚀 Este spray es el secreto para durar y durar. Olvídate del 'ya mismo' y conviértete en el semental que ella merece. Una aplicación 15 minutos antes y estarás listo para darle acción sin fin.",
+            imgs: [
+                "https://i.ibb.co/PGR1pnNX/images-5.jpg",
+                "https://i.ibb.co/yB8pD3Gq/Whats-App-Image-2026-01-08-at-10-02-33-AM-1.jpg"
+            ]
+        },
+        {
+            n: "CONSOLADOR DOBLE PLACER - CONEXIÓN TOTAL",
+            p: "$40.00",
+            c: "Vibradores",
+            d: "¿Por qué elegir solo un lado si puedes tener ambos? Este juguete es para las valientes. Estimulación simultánea para unir sensaciones intensas que te harán temblar de pies a cabeza. 😈",
+            imgs: [
+                "https://i.ibb.co/6cR9VX6C/vr-102-006-a3109a22247aa3607317229591213792-1024-1024.webp",
+                "https://i.ibb.co/svP1wRkp/vr-102-001-99eb14b861730cbf5117229591215865-1024-1024.webp",
+                "https://i.ibb.co/35dZkgxX/vr-102-002-572e3bb9158d394fee17229591214269-1024-1024.webp"
+            ]
+        },
+        {
+            n: "VIBRADOR DUAL CELESTE - CONTROL APP",
+            p: "$40.00",
+            c: "Vibradores",
+            d: "¿Tu pareja está lejos? ¡No hay problema! 📱 Este juguete rompe distancias. Conéctalo a la App y deja que él o ella te haga vibrar desde cualquier parte del mundo. Imagina ir caminando por el súper y sentir su travesura...",
+            imgs: [
+                "https://i.ibb.co/RkXdKcmf/41-ZAGW4-Ceg-L-UL1200.jpg",
+                "https://i.ibb.co/SDGK8byt/51v2i-Fw2yg-L-UL1200.jpg",
+                "https://i.ibb.co/FbT6dLhW/51l1-MES7-KPL-UL1200.jpg",
+                "https://i.ibb.co/p60vD0yz/51c-ULYzrjn-L-UL1200.jpg",
+                "https://i.ibb.co/Mxm82Pkj/51-Nd-Lzxuvt-L-UL1200.jpg"
+            ]
+        },
+        {
+            n: "LICKING PIG - EL CERDITO CONSENTIDOR",
+            p: "$25.00",
+            c: "Vibradores",
+            d: "Tierno por fuera, ¡una bestia lamiendo por dentro! 🐷 Este cerdito tiene una lengua vibrante que no conoce el cansancio. Experto en estimulación clitorial precisa, te hará gritar de placer con sus lamidos constantes.",
+            imgs: [
+                "https://i.ibb.co/b5fVfRqM/71-FKM02833-L-AC-SX425.jpg",
+                "https://i.ibb.co/B2mQDsLM/71z22-Kv-B4-JL-AC-SX425.jpg",
+                "https://i.ibb.co/0VZdMznw/814-NMZFUCNL-AC-SX425.jpg",
+                "https://i.ibb.co/JRH2bRsz/71-Atb-JCEz-PL-AC-SX425.jpg",
+                "https://i.ibb.co/TxCFTwvB/1697534375d2ac112d65bf8a0ddf416896df3b1dce-thumbnail-720x-9c16ec68-d916-4c16-bb1e-34761b3cb9b7-large.webp"
+            ]
+        },
+        {
+            n: "ANILLO DE DEDO VIBRADOR - CARICIAS MÁGICAS",
+            p: "$25.00",
+            c: "Vibradores",
+            d: "¡Convierte tus dedos en varitas mágicas! ✨ Con 9 modos de vibración, este anillo de silicona líquida es perfecto para explorar cada rincón. Úsalo en el juego previo o durante la acción.",
+            imgs: [
+                "https://i.ibb.co/mVhSQ6gv/9modosrecargables-Skin-Touch-Sensitive-Tooth5.webp",
+                "https://i.ibb.co/Y4p5VBmH/Photoroom-20240224-120743.webp",
+                "https://i.ibb.co/twwYzZBH/D-NQ-NP-2-X-624050-MLU78193066219-082024-F.webp",
+                "https://i.ibb.co/spc1K3rB/D-Q-NP-738209-MLU71263712388-082023-R.webp",
+                "https://i.ibb.co/dJb7qq07/D-NQ-NP-2-X-612293-MLU74087948864-012024-F.webp",
+                "https://i.ibb.co/Z6kpRt5M/D-NQ-NP-2-X-740801-MLU74192408963-012024-F.webp",
+                "https://i.ibb.co/hFGwnH4n/9modosrecargables-Skin-Touch-Sensitive-Tooth1.webp"
+            ]
+        },
+        {
+            n: "VIBRADOR LAMEDOR DOGGIE - LENGUA MÁGICA",
+            p: "$25.00",
+            c: "Vibradores",
+            d: "¿Antojo de sexo oral? 👅 Este perrito travieso tiene la lengua más ágil del mundo. Con 10 frecuencias de vibración, simula perfectamente la sensación de un lamido real.",
+            imgs: [
+                "https://i.ibb.co/cKDYpBJ8/Luoi-liem-rung-lilo-hinh-gau-06-jpg.webp",
+                "https://i.ibb.co/5gpgx1gk/D-Q-NP-2-X-869433-MLA84849011119-052025-F.webp",
+                "https://i.ibb.co/pj923GT5/D-NQ-NP-2-X-837011-MLA84849011165-052025-F.webp",
+                "https://i.ibb.co/p6XSrY3k/Luoi-liem-rung-lilo-hinh-gau-09-jpg.webp",
+                "https://i.ibb.co/XkbbbQk9/D-NQ-NP-2-X-622385-MLA84849001589-052025-F.webp"
+            ]
+        },
+        {
+            n: "BOLAS KEGEL PREMIUM - GIMNASIA ÍNTIMA",
+            p: "$39.99",
+            c: "Otros",
+            d: "Entrena tu placer. Estas bolas no solo te ayudan con tu suelo pélvico, sino que te mantienen 'lista' y más sensible para cada encuentro. ¡Súper excitantes mientras caminas!",
+            imgs: [
+                "https://i.ibb.co/wN82Qz6v/D-NQ-NP-2-X-755033-MEC73990333579-012024-F.webp",
+                "https://i.ibb.co/cSN7tdtN/D-NQ-NP-2-X-696779-MEC73888540720-012024-F.webp",
+                "https://i.ibb.co/N2mF0wTH/D-NQ-NP-2-X-855281-MEC73888715124-012024-F.webp",
+                "https://i.ibb.co/N6KVLwLh/D-NQ-NP-2-X-782441-MEC73888715120-012024-F.webp",
+                "https://i.ibb.co/qFhMQVm4/81-ZBy1b-ZB8-L-AC-SX679.jpg",
+                "https://i.ibb.co/spV1zbS8/71i-2dum-QL-AC-SX679.jpg"
+            ]
+        },
+        {
+            n: "PLUG ANAL LUXURY - ÉXTASIS PROHIBIDO",
+            p: "$30.00",
+            c: "Anal",
+            d: "¿Lista para el siguiente nivel de intensidad? 🍑 Este plug de silicona ultra sedosa tiene 10 modos de vibración y un mando inalámbrico. Orgasmos explosivos garantizados.",
+            imgs: [
+                "https://i.ibb.co/9ktXxgWs/PLUG.jpg",
+                "https://i.ibb.co/S7mTfrY1/Whats-App-Image-2026-01-04-at-4-26-57-PM.jpg",
+                "https://i.ibb.co/XfGgZ6kr/Whats-App-Image-2026-01-04-at-4-28-39-PM.jpg",
+                "https://i.ibb.co/3ygDfJtb/Whats-App-Image-2026-01-04-at-4-28-40-PM-1.jpg",
+                "https://i.ibb.co/SDwJYhbS/Whats-App-Image-2026-01-04-at-4-28-40-PM.jpg"
+            ]
+        },
+        {
+            n: "VIBRADOR ROSADO 3 EN 1 - TRIPLE ÉXTASIS",
+            p: "$35.00",
+            c: "Vibradores",
+            d: "¡Lo quiere todo y lo tiene todo! 💖 Succión clitorial, vibración de punto G y lengua juguetona. Tres motores trabajando en equipo solo para ti. ¡Absolutamente adictivo!",
+            imgs: [
+                "https://i.ibb.co/pvQk45pk/Whats-App-Image-2026-01-04-at-4-52-51-PM.jpg",
+                "https://i.ibb.co/whqGyQbb/Whats-App-Image-2026-01-04-at-4-52-51-PM-1.jpg",
+                "https://i.ibb.co/nMt5YSw8/Whats-App-Image-2026-01-04-at-4-52-50-PM.jpg",
+                "https://i.ibb.co/Fk0BLtPT/Whats-App-Image-2026-01-04-at-4-52-50-PM-1.jpg",
+                "https://i.ibb.co/1tr5y9Sm/Whats-App-Image-2026-01-04-at-4-52-51-PM-2.jpg"
+            ]
+        },
+        {
+            n: "HUEVO VIBRADOR TEXTURIZADO",
+            p: "$26.99",
+            c: "Vibradores",
+            d: "Pequeño pero matón. 🥚 Sus relieves están diseñados para rozar cada nervio y dejarte sin aliento. Perfecto para juegos secretos en público.",
+            imgs: [
+                "https://i.ibb.co/svRbMbtR/Captura-de-pantalla-2026-02-05-152638.png",
+                "https://i.ibb.co/Kx3sxDg6/w-1200-h-1200-fit-pad.webp",
+                "https://i.ibb.co/hFgj4MVf/D-NQ-NP-2-X-948485-MLU73329087378-122023-F.webp",
+                "https://i.ibb.co/TDmVxTS4/D-NQ-NP-2-X-948485-MLU73329087378-122023-F-1.webp"
+            ]
+        },
+        {
+            n: "HUEVO VIBRADOR HONEY PEACH - APP",
+            p: "$38.00",
+            c: "Vibradores",
+            d: "El 'duraznito' que todas quieren. 🍑 Conéctalo a la App y deja que la música o tu pareja guíen tus orgasmos. ¡Pura tecnología al servicio de tu deseo!",
+            imgs: [
+                "https://i.ibb.co/MxrSRmm5/D-NQ-NP-2-X-735807-MEC85370225339-052025-F.webp",
+                "https://i.ibb.co/1YNnjC2V/D-NQ-NP-2-X-907172-MEC85370008903-052025-F.webp",
+                "https://i.ibb.co/BHHJ6G8p/D-NQ-NP-2-X-935254-MEC85370225353-052025-F.webp",
+                "https://i.ibb.co/5X5sqYKK/D-NQ-NP-2-X-978319-MEC85369764417-052025-F.webp",
+                "https://i.ibb.co/zhV2kfqp/D-NQ-NP-2-X-683193-MEC85370127511-052025-F.webp",
+                "https://i.ibb.co/QjtwSTcG/D-NQ-NP-2-X-643117-MEC85068135276-052025-F.webp"
+            ]
+        },
+        {
+            n: "JJLBRO BALANUS GEL",
+            p: "$25.00",
+            c: "Salud Masculina",
+            d: "¡Que la noche sea eterna! ⏳ Este gel retardante es para los que no se conforman con poco. Prolóngalo hasta por una hora. ¡Seguridad y duración máxima!",
+            imgs: [
+                "https://i.ibb.co/b5h82TC8/D-Q-NP-962886-CBT97879062022-112025-B.webp",
+                "https://i.ibb.co/pBk9LZgx/Whats-App-Image-2026-01-07-at-3-28-02-PM.jpg",
+                "https://i.ibb.co/rXw5f56/Hbaf9fcb001b14ce8aad2a19b1fc00127-W.png"
+            ]
+        }
+    ];
+
+    function render() {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+        const term = document.getElementById("search").value.toLowerCase();
+        allProducts
+            .filter(p => (currentCat === "Todos" || p.c === currentCat) && p.n.toLowerCase().includes(term))
+            .forEach(p => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `<img src="${p.imgs[0]}"><div class="card-body"><h3>${p.n}</h3><div class="price">${p.p}</div></div>`;
+                card.onclick = () => openModal(p);
+                grid.appendChild(card);
+            });
+    }
+
+    function filterCat(cat, btn) {
+        currentCat = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+    }
+
+    function openModal(p) {
+        const s = document.getElementById("slider");
+        s.innerHTML = "";
+        p.imgs.forEach(url => {
+            const img = document.createElement("img");
+            img.src = url;
+            s.appendChild(img);
+        });
+        document.getElementById("mTitle").innerText = p.n;
+        document.getElementById("mPrice").innerText = p.p;
+        document.getElementById("mDesc").innerText = p.d;
+        document.getElementById("btnWa").onclick = () => {
+            const msg = `Hola Milena, me interesa el ${p.n}.`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        };
+        document.getElementById("modal").style.display = "flex";
+        s.scrollLeft = 0;
+        const arrows = p.imgs.length > 1;
+        document.getElementById("prevBtn").style.display = arrows ? "flex" : "none";
+        document.getElementById("nextBtn").style.display = arrows ? "flex" : "none";
+    }
+
+    function moveSlider(dir) {
+        const s = document.getElementById("slider");
+        s.scrollBy({ left: s.clientWidth * dir, behavior: 'smooth' });
+    }
+
+    function closeModal() { document.getElementById("modal").style.display = "none"; }
+    document.getElementById("search").addEventListener("input", render);
+    render();
+</script>
+</body>
+</html>
